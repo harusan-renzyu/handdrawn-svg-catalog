@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設計意図レポート — コンセプトアート・ビューア(concept.html)</title>
+<style>
+  body{margin:0;background:#f6f1e6;color:#2e2820;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.75}
+  .wrap{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:18px;margin:40px 0 10px;border-bottom:2px solid #d8c9a3;padding-bottom:6px}
+  h3{font-size:15px;margin:24px 0 6px}
+  p,li{font-size:14px}
+  .meta{color:#7a6c50;font-size:12.5px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;margin:10px 0}
+  th,td{border:1px solid #d8c9a3;padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#efe5cd}
+  .shot{width:100%;border:1px solid #d8c9a3;border-radius:8px;margin:8px 0;background:#fff}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.two{grid-template-columns:1fr}}
+  .fix{background:#fdf3e0;border-left:4px solid #c98f2d;padding:8px 14px;margin:8px 0;font-size:13px}
+  .fix b{color:#8a5a10}
+  code{background:#efe5cd;padding:1px 5px;border-radius:4px;font-size:12px}
+  .tag{display:inline-block;font-size:10.5px;background:#2e2820;color:#f6f1e6;border-radius:4px;padding:1px 7px;margin-right:6px;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>設計意図レポート — コンセプトアート・ビューア</h1>
+<p class="meta">対象: <code>concept.html</code>(handdrawn-svg-catalog 同梱) / 作成: 2026-11-28 / レビュー: 8並列×2ラウンド+修正反映 / <b>修正2: ギャラリービューア→サービスLPに再構成</b></p>
+
+<h2>1. このページの目的</h2>
+<p>「手書きコンセプトアート・ギャラリー」として作ったconcept.htmlを、ユーザーの指示(「もっとサービスページみたいに」)で<b>HandDrawn SVG素材エンジン自体を商品として見せるランディングページ</b>に再構成した。カタログ(index.html)が「部品の一覧」なのに対し、このページは「何ができるか・いくらか・どう使うか」を伝える導線。ページ自体がエンジンの生きたデモになっている点が最大の特徴。ホバー/タップで線が「沸騰」するアニメーション仕様は全要素に適用。</p>
+
+<h2>2. レイアウト構成の意図(LP構成・修正2)</h2>
+<table>
+<tr><th>要素</th><th>なぜここに・この形式か</th></tr>
+<tr><td>ナビゲーション(固定)</td><td>LP標準のstickyナビ。ブランド+アンカーリンク(機能/収録素材/作品例/使い方)+カタログへのCTA。モバイルではリンクを畳みCTAのみ残す</td></tr>
+<tr><td>ヒーロー(コピー+生成ビジュアル)</td><td>左にキャッチ「手書きの温度を、SVGで。」+価値提案+CTA2つ、右にp1作品を実際にエンジンで生成したビジュアル。「完成イメージを最初に見せる」LP定石。ヒーロー内の線にも沸騰が効く</td></tr>
+<tr><td>スタッツ帯(39/¥0/100%/CC0)</td><td>一目で分かる数値訴求。レビューで「無料の明言がない」が4人から出たため「¥0 完全無料」を追加</td></tr>
+<tr><td>機能セクション(4カード)</td><td>「何ができるか」をカード化。各カードのアイコンは実際のドードルをライブ生成(spiral/elbow/check/star)。説明は平易な言葉に(専門用語はレビューで指摘)</td></tr>
+<tr><td>収録素材セクション(全39点ストリップ)</td><td>skepticの「肝心の39素材が一度も見えない」への対応。全素材を横スクロールで一覧表示し、各素材が沸騰する。名前はホバーで表示(プログレッシブディスクロージャー)。コンセプト専用ドードル9点は除外</td></tr>
+<tr><td>作品例ショーケース(旧アートボード)</td><td>ギャラリー部分をそのまま「作品例」セクションとして残置。4作品の切替・スライダー一括調整・SVG/PNG書き出しはここのメタパネル</td></tr>
+<tr><td>使い方3ステップ</td><td>「素材を選ぶ→トーンを調整→コピーor保存」。購入前の不安(どう使うのか)を潰す定型構成</td></tr>
+<tr><td>CTAバンド+フッター</td><td>締めのCTAと、ライセンス全文(完全無料・CC0相当・商用/改変/再配布OK・クレジット不要)・運営者明記(個人プロジェクト)・JS生成/フォント注記</td></tr>
+</table>
+
+<h2>3. 各作品の構図意図</h2>
+<div class="two">
+<div><img class="shot" src="shots/concept-p1.png"><p class="meta">p1 KEY VISUAL</p></div>
+<div><img class="shot" src="shots/concept-p2.png"><p class="meta">p2 APP UI</p></div>
+<div><img class="shot" src="shots/concept-p3.png"><p class="meta">p3 MOOD</p></div>
+<div><img class="shot" src="shots/concept-p4.png"><p class="meta">p4 IDEA BOARD</p></div>
+</div>
+
+<h3>p1「WHAT IF?」キービジュアル</h3>
+<p>中央の問いかけテキストを主役に、box-loopで「囲み=注目領域」を作るポスター構成。周辺の吹き出し・稲妻・星・矢印は「日常に潜む非日常」の装飾。<b>n-halo(薄い大リング)をテキスト背後に追加</b> — レビューで「要素が点在するだけ」と指摘されたため、テキスト周辺に視覚的な重心を作った。</p>
+
+<h3>p2 アプリ画面ラフ</h3>
+<p>ui-frame(ブラウザ風フレーム)を土台に、その中へui-lines・チェック・吹き出し・カーソルを「UIパーツ」として配置し、手書き素材が実際の画面構成に馴染むかを検証するアートボード。<b>n-dash(画面タイトル文字)をタイトルバー位置に追加</b>し、フレームが「空の枠」でなく「画面」に見えるようにした。注釈は「UI構成ラフ」に改名(「検証用」は開発者語すぎるとの指摘)。</p>
+
+<h3>p3「アイデアの風景」ムード画</h3>
+<p>レビューで最も厳しかった作品(「風景になっていない」artist3点/skeptic)。「アイデアが降ってくる」構図に対し、<b>新規ストローク land-hills(丘シルエット2層+地面波線)を最背面に追加</b>して地面と奥行きを作った。太陽・雲・渦巻き・花・ハートは空/中景/前景に分散配置。注釈は「ムード検証」。月は雲との重なりが解消できず削除。</p>
+
+<h3>p4「張り紙ボード」</h3>
+<p>付箋3枚+アイデア文字+問いかけ+チェック/バツの「みんなのアイデア」空間。<b>「注意」(t-chui)を「アイデア」(t-idea-jp)に差し替え</b> — 三角形デコと文字が重なり可読性を損なっていたため(4人が指摘)。タイトルは「IDEA BOARD」に。</p>
+
+<h2>4. ユーザビリティレビュー結果と対応</h2>
+<p>コンテキストなし8ペルソナ(first/designer/engineer/pm/artist/mobile/skeptic/office)にスクリーンショットを提示し率直な印象を収集。平均スコア約4/10。指摘を評価し以下を修正1として反映:</p>
+<table>
+<tr><th>指摘(人数)</th><th>対応</th></tr>
+<tr><td>構図が弱く要素の散らばり(4人)</td><td>land-hills・n-halo・n-dashを新規ストロークとして追加し、各作品に地面/重心/タイトルを付与</td></tr>
+<tr><td>書き出し・ライセンス導線がない(4人)</td><td>SVGコピー+PNG保存ボタンをメタパネルに追加。フッターに「沸騰は書き出しに含まれない」旨明記</td></tr>
+<tr><td>「A案・没」等が未完成に見える(3人)</td><td>「A案・検討中」「ムード検証」「UI構成ラフ」等、検討中であることが伝わる表現に統一</td></tr>
+<tr><td>「注意」の文字と三角の重なり(4人)</td><td>t-idea-jpに差し替え</td></tr>
+<tr><td>サムネイルが薄く判別不能(4人)</td><td>フィルムストリップのサムネを168px→205pxに拡大</td></tr>
+<tr><td>沸騰仕様が発見されにくい(3人)</td><td>アートボード右上に常時ヒント表示+リード文に明記</td></tr>
+<tr><td>ギャラリーかツールか不明(3人)</td><td>リード文で「エンジン生成のコンセプトアート+一括調整」と役割を明示</td></tr>
+<tr><td>「検証用」等の開発者語(3人)</td><td>作品タグを用途名に整理(KEY VISUAL/APP UI/MOOD/IDEA BOARD)</td></tr>
+</table>
+<p class="fix"><b>レビュー外で発見した実害バグ:</b> FONT定数のフォント名がダブルクォートを含み、innerHTMLパースで<code>font-family</code>属性が破壊されていた。index.htmlでも同じバグがあり、<b>コピーされるSVGコード自体が不正XMLだった</b>(text要素のfont-familyが空属性+ゴミ属性化)。シングルクォートに変更して両ファイルで修正 — DOMParser検証でvalid確認済み。PNG保存もこの修正で正常動作。</p>
+
+<h2>4b. レビュー2回目(LP構成・修正2に対して)</h2>
+<p>LP再構成後、同じ8ペルソナ構成(first/designer/engineer/pm/office/mobile/skeptic/buyer)で再レビュー。平均約6/10(構成変更で+2)。主な指摘と対応:</p>
+<table>
+<tr><th>指摘(人数)</th><th>対応</th></tr>
+<tr><td>「無料」の明言がない・料金不明(4人)</td><td>ヒーロー注記・スタッツ(¥0 完全無料)・CTA文・フッターに「完全無料」を明記</td></tr>
+<tr><td>専門用語が多い(4人)</td><td>ヒーローサブと機能カードの説明を平易な言葉に。「シードジッター」等は作品例セクションのみに残す</td></tr>
+<tr><td>「CC0相当」が曖昧(3人)</td><td>フッターを「完全無料・CC0相当(権利放棄)— 商用/改変/再配布OK・クレジット不要」と明文化。運営者(個人プロジェクト)も明記</td></tr>
+<tr><td>肝心の39素材が見えない(skeptic/pm)</td><td>「収録素材」セクション新設 — 全39点を横スクロール一覧+各素材沸騰。名前はホバー開示</td></tr>
+<tr><td>静的ファイルかJS生成か不明(engineer)</td><td>フッターに「ブラウザ上でJSがその場で描画(外部送信なし)」「文字はOS標準フォントを歪ませて描画」と明記</td></tr>
+<tr><td>モバイルでナビがはみ出す(実害)</td><td>640px以下でnavlinks非表示+CTA縮小。scrollWidth=390を確認</td></tr>
+</table>
+<p>未対応の残課題: フィルムストリップのAPP UI/MOODサムネが淡い(skeptic)、作品内の「検討中」表記が試作感に見える(コンセプトアートの注釈としては意図的)、フォントの正式ライセンス表記(システムフォントのため個別ライセンス不要だが明記はしていない)。</p>
+
+<h2>5. 既知の限界</h2>
+<ul>
+<li>コンセプトアートとしての完成度は「ラフ/検討段階」がコンセプト — 写真や3Dのような質感・明暗はジェネレーティブ線画の範囲を超える。線画+薄い塗りの「下書き美学」がこのエンジンの表現限界</li>
+<li>PNG書き出しはSVGを画像化するためフォントは実行環境のフォントに依存(Maru Gothic非搭載環境では代替フォントになる)</li>
+<li>沸騰アニメーションは表示上の演出で、書き出すSVG/PNGには焼き付かない(静的マークアップ) — フッターに明記済み</li>
+<li>タッチ端末では作品切替がタップのみ(スワイプ未実装)</li>
+<li>「サービス」としては個人プロジェクトの無料ツールという位置づけ — 料金・サポート・更新頻度の約束はない(フッターに個人運営と明記済み)</li>
+<li>収録素材ストリップは一覧性優先で名前をホバー開示にしているため、タッチ端末では名前が常時表示になる(情報量とのトレードオフ)</li>
+</ul>
+</div>
+</body>
+</html>

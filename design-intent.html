@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設計意図レポート — 手書きSVG素材カタログ</title>
+<style>
+:root{--bg:#f7f5ef;--surface:#fffefa;--ink:#221e14;--muted:#7d7560;--line:#e2dcc9;--accent:#8a5a2b;--accent-soft:rgba(138,90,43,.10);--ok:#1e7a4f;--bad:#b3341f;--warn:#9a6a00;--radius:10px}
+[data-theme="dark"]{--bg:#171510;--surface:#201e15;--ink:#ece8d8;--muted:#a89e85;--line:#38341f;--accent:#d8a86a;--accent-soft:rgba(216,168,106,.14);--ok:#5fbf8f;--bad:#e0705a;--warn:#d8a94e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:15px;line-height:1.75}
+h1,h2,h3{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;line-height:1.35}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:28px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 30px}
+h2{font-size:19px;margin:34px 0 10px;border-left:4px solid var(--accent);padding-left:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.card p b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+.fix{color:var(--bad);font-weight:700}
+.ok{color:var(--ok);font-weight:700}
+code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.meta{font-size:12px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:12px 16px;margin-top:26px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>設計意図レポート — 手書きSVG素材カタログ</h1>
+<p class="sub">対象: <a href="index.html">index.html</a>(同フォルダ) · 作成: 2026-11-28 · 修正5まで記録</p>
+
+<h2>1. なぜこの成果物を作ったか(要求の解釈)</h2>
+<div class="card"><h3>ユーザーの依頼</h3><p>「手書きデザインのsvgとかのやつまた別カタログで作っておいて」→ 確認質問で「<b>イラストと文字表現の両方まんべんなく</b>」と回答。what-ifカタログ2冊に続くUIUXcatalogsの3冊目として、<b>そのまま資料・UI・スライドに貼れる手書き風SVG素材集</b>を作った。</p></div>
+<div class="card"><h3>なぜ「ジェネレーティブ」なのか</h3><p>手書き風SVGを静的ファイルで39個並べるだけなら既存素材サイトの劣化版になる。<b>ストローク定義+シード付きジッター</b>で各素材を数式的に「描く」方式にしたことで、(a) ラフさ・線幅・色を<b>全素材一括で調整</b>でき、(b) カードに触れると線が「沸騰」する手描きアニメーションを再現でき、(c) コピーされるSVGは設定を焼き付けた静的マークアップとして外部でも成立する — 「カタログ」でありながら「ジェネレーター」としても機能する。</p></div>
+
+<h2>2. 技術的判断の根拠</h2>
+<div class="card"><h3>ジッター+二次ベジェ平滑化(rough.js的発想の自前実装)</h3><p><b>なぜ:</b> rough.jsをCDNで読むとオフライン要件(単一ファイル)に反する。実装は「点列→各点をシード乱数で揺らす→中点二次曲線でなめらかに繋ぐ」の3段で、ライブラリ不要・依存ゼロ。<b>なぜこの形式:</b> ストロークを「点を返す関数/配列」で定義したので、新素材の追加が座標を書くだけで済む。</p></div>
+<div class="card"><h3>文字の手書き風 = SVG feTurbulence+feDisplacementMap</h3><p><b>なぜ:</b> 文字そのものをジッター点列で描くのは不可能。SVGフィルタでグリフを低周波で歪ませると、日本語・欧文を問わず「手で書いた揺れ」が出る。スライダー「文字の歪み」はdisplacementMapのscaleに直結。<b>限界:</b> フォント依存(後述)。</p></div>
+<div class="card"><h3>rawモード(ポリゴンは角を残す)</h3><p><b>なぜ:</b> 稲妻・星・カーソル・リボン等の多角形に曲線平滑をかけると角が溶けて「何の形か判別しにくい」(skepticレビュー)。<code>raw:true</code>のストロークはジッターだけ掛けて直線接続し、手描きの「不揃いさ」を保ちつつ形状を認識可能にした。</p></div>
+<div class="card"><h3>「沸騰」(boil)アニメーション</h3><p><b>なぜ:</b> 本物の手描きアニメーションの定番技法が「線を毎フレーム少しずつ描き直す」こと。hover中のカードだけ140ms間隔でシードを変えて再描画 — GPU負荷ほぼゼロで「生きてる線」に見える。<b>タッチ端末ではタップで1.3秒だけ発火</b>(修正2: hoverが無い環境でも体験できるように)。</p></div>
+<div class="card"><h3>コピー=SVGコード / PNG画像の2ボタン</h3><p><b>なぜ:</b> レビューで「SVGをコピーした後Word/PPTにどう貼るか分からない」が複数人から。SVGコードはWeb/HTML向け、<b>PNG(透過・400×240)はOffice文書にそのまま挿入できる</b>ため、非エンジニアの主要導線としてPNGを明示。canvas経由でラスタライズし、currentColorはテーマの実色に解決してから書き出す。</p></div>
+
+<h2>3. 各要素の意図</h2>
+<div class="card"><h3>収録例ストリップ(ヒーロー内)</h3><p><b>なぜ:</b> 「素材がファーストビューに一つも出ない」(first-timeユーザー指摘)への対応。タイトル直下に8点の実物SVGを並べ、クリックで該当カードへスクロール+フラッシュ。設定パネルより先に「何が手に入るか」を見せる。</p></div>
+<div class="card"><h3>スタイルパネル(ラフさ/線幅/文字歪み/色/二重線)</h3><p><b>なぜ:</b> このカタログの核心体験。「自分の資料の雰囲気に合わせられるか」が採用判断の分かれ目なので、39点個別調整ではなく<b>一括再描画</b>にした。スライダーを動かすと即座に全素材が変わるのが「ジェネレーター」としての実演になる。<b>デフォルト値はユーザーが実際に調整して気に入った値</b>(ラフさ1.5/線幅3.4/文字歪み7.5/筆圧100%)を採用 — 作り手の恣意ではなく実使用での好みに基づく。</p></div>
+<div class="card"><h3>色スウォッチの「自動(テーマ連動)」</h3><p><b>なぜ:</b> currentColorを使い、ダークテーマでも視認性を保つ既定値。固定色(ブラック/ブルー/レッド/グリーン/パープル/オレンジ)はコピー時にその色が焼き付く。虹色スウォッチの意味が不明という指摘を受け、凡例テキストを追加(修正2)。</p></div>
+<div class="card"><h3>プログレッシブディスクロージャー(ユーザー恒久ルール適用)</h3><p>英名・用途文の補足・注意書きはhover/focusまで非表示。<code>@media(hover:hover)</code>で囲み、タッチ端末では常時表示(修正2でタップ沸騰も追加)。一覧の視認性を優先するユーザーの明示的な好み。</p></div>
+<div class="card"><h3>39点の内訳と選定</h3><p>注釈マーク17(矢印4種・下線2種・囲み2種・チェック/チェックボックス/バツ/星/マーカー/付箋/二重丸/波区切り/L字矢印)+ イラスト12(吹き出し系・自然物・記号)+ 文字表現10(欧文6・和文4)。「資料で実際に使う頻度」で選び、二重丸・波区切り・直線矢印・チェックボックス・!はレビュー指摘と定番需要で追加(修正1・4)。</p></div>
+
+<h2>4. 並列ユーザビリティテスト(8回×5ラウンド・コンテキストなし)</h2>
+<p>claude-haiku-5-5 APIに8ペルソナ(会社員/エンジニア/デザイナー/PM/学生/モバイルユーザー/懐疑レビュアー/初見)でスクリーンショットを見せて率直な印象を収集。このモデルは画像非対応のためAPI経由。</p>
+
+<h3>ラウンド1(初版)→ 修正1</h3>
+<table>
+<tr><th>指摘(複数人が独立に言及)</th><th>評価</th><th>対応</th></tr>
+<tr><td><code>"&gt;"</code>という生HTML断片が文字カードに漏れている — 4人</td><td class="ok">実害・data-text属性に<code>"</code>を含む英名("What if?"等)が混入し属性が破壊されていた</td><td class="fix">修正1: 属性値を<code>&quot;</code>エスケープ</td></tr>
+<tr><td>「SVG」ボタンがコピーかDLか不明 — 5人</td><td class="ok">実害・主要アクションの意味不明</td><td class="fix">修正1: 「SVGコピー」+title明記、さらに修正2で「SVGコード/PNG画像」に改名</td></tr>
+<tr><td>Word/PPTにどう貼るか分からない・PNGが無い — 3人</td><td class="ok">実害・非エンジニアの導線欠落</td><td class="fix">修正1: PNGダウンロードボタン追加(透過400×240)</td></tr>
+<tr><td>ライセンス表記が無い — 3人</td><td class="ok">実害・業務利用の前提情報</td><td class="fix">修正1: フッターに「利用制限なし」明記+KPI化</td></tr>
+<tr><td>多角形(稲妻/星/カーソル)が角丸すぎて判別不能 — skeptic</td><td class="ok">実害・形状認識の問題</td><td class="fix">修正1: rawモード追加、該当ストロークに適用</td></tr>
+<tr><td>スマホで「沸騰」が体験できない — mobile</td><td class="ok">実害・署名機能がtouchで死ぬ</td><td class="fix">修正2: タップで1.3秒沸騰</td></tr>
+<tr><td>素材の量・幅が薄い — skeptic</td><td>一部妥当</td><td class="fix">修正1: 二重丸/波区切り/L字矢印を追加(33→36点)</td></tr>
+<tr><td>「自動」スウォッチの意味不明 — engineer/pm</td><td class="ok">軽微だが初見の壁</td><td class="fix">修正2: 凡例テキスト追加</td></tr>
+</table>
+
+<h3>ラウンド2(修正1後)→ 修正2</h3>
+<table>
+<tr><th>指摘(複数人が独立に言及)</th><th>評価</th><th>対応</th></tr>
+<tr><td>カード名が語中で不自然に折り返す(「右カー/ブ矢印」等) — 5人</td><td class="ok">実害・.nmのpadding-right:150pxが原因(ボタンはviz上部に重なるだけでnmとは無関係だった)</td><td class="fix">修正2: padding除去</td></tr>
+<tr><td>二重線チェックボックスとラベルが分離して見える — 4人</td><td class="ok">実害・.ctl labelのspace-betweenが.tglにも波及</td><td class="fix">修正2: .tglにjustify-content:flex-start</td></tr>
+<tr><td>「SVGコピー」が何をコピーするか依然不明 — 4人</td><td class="ok">実害・コードか画像かの区別が本質</td><td class="fix">修正2: 「SVGコード」「PNG画像」に改名+note2で使い分け明記</td></tr>
+<tr><td>PNGの透過・Office貼付方法が不明 — 2人</td><td class="ok">実害</td><td class="fix">修正2: title/note2に「透過」「Word・PPTにそのまま挿入」明記</td></tr>
+<tr><td>素材がファーストビューに無い — first/office</td><td class="ok">実害・離脱リスク</td><td class="fix">修正2: 収録例ストリップ8点をヒーローに追加(クリックでカードへ)</td></tr>
+<tr><td>「100%オフライン・単一ファイル」が何の役に立つか不明 — pm</td><td class="ok">実害・KPIの意味不明</td><td class="fix">修正2: KPIを「制限なし/商用・改変・再配布OK」に変更</td></tr>
+<tr><td>手書き感が弱い(線が整いすぎ) — skeptic</td><td>一部妥当</td><td class="fix">修正2: デフォルトrough 4→5、ジッター係数0.55→0.6</td></tr>
+<tr><td>見出しがスクロールで検索バーに隠れる — pm/mobile</td><td>標準的なsticky挙動の範囲・許容</td><td>対応見送り(scroll-marginは設定済み)</td></tr>
+<tr><td>「what-if画面カタログ↗」の意味が不明 — engineer/pm</td><td>軽微・兄弟カタログへの導線</td><td class="fix">修正2: ラベルを「what-if画面カタログ↗」に具体化</td></tr>
+</table>
+
+<h3>ラウンド3(修正2後)→ 修正3(品質向上パス)</h3>
+<p>ユーザーから「ぐちゃぐちゃにすりゃいいってモンじゃねーが」と品質への本気の改善要求。ラフさパラメータを弄るだけの対症療法ではなく、手描きの質そのものを作り込んだ。</p>
+<table>
+<tr><th>対応した品質課題</th><th>内容</th></tr>
+<tr><td>線幅が均一で「ペンの抑揚」が無い — designer/skeptic</td><td class="fix">修正3: <b>筆圧テーパー</b>実装。開ストロークを「幅が変わるリボン塗りポリゴン」として生成(両端が細く中央が太い+長さ方向の圧力揺らぎsin変調+ポイント毎の幅ノイズ)。グローバル「筆圧」スライダー(0–100%)追加</td></tr>
+<tr><td>ストローク端が切れていて「ペンを置いた感」が無い</td><td class="fix">修正3: 開ストローク両端を接線方向に1.5–5px延長(描き終わりのはね)</td></tr>
+<tr><td>文字が「太ゴシック+フィルタ」に見える — skeptic/designer</td><td class="fix">修正3: 1文字ずつtspan化し微小回転(±3.6°)+位置ズレ+font-weightを600/700でランダム変化。変位フィルタと併用</td></tr>
+<tr><td>多角形の角が溶ける — skeptic</td><td class="fix">修正1継続: rawモード(角を残す直線接続)</td></tr>
+<tr><td>ハートが判別不能 — engineer/skeptic</td><td class="fix">修正3: <b>サイズバグ発見・修正</b>(s=9.5で約20pxしかなく約3倍小さかった→s=30で57×54px)</td></tr>
+<tr><td>マーカー帯が「ただの太い長方形」— skeptic</td><td class="fix">修正3: 半透明塗り追加(rgba黄)+-2.5°回転で蛍光ペン風に</td></tr>
+<tr><td>塗りつぶしが「ベクターフラットで浮く」— ラウンド3で新規指摘</td><td class="fix">修正3→4: 塗りを<b>別ジッター・半振幅</b>で描画し線の縁と意図的にズラす(手で塗った滲み)+不透明度を0.24–0.38に抑制+カーソルの塗りは除去</td></tr>
+<tr><td>角を共有する複数ストロークがテーパーで切れる危険 — 自己検出</td><td class="fix">修正3: box-loop/sticky矩形/elbow/arrow-bentを単一連結ストロークに再構成(角が繋がる)</td></tr>
+</table>
+
+<h3>ラウンド4(修正3後)→ 修正4</h3>
+<table>
+<tr><th>指摘(複数人が独立に言及)</th><th>評価</th><th>対応</th></tr>
+<tr><td>「33点」表記と実数36の不整合 — 3人</td><td class="ok">実害・ブランド表記の更新漏れ</td><td class="fix">修正4: 数字を外して将来の増減に耐性</td></tr>
+<tr><td>ボタンがタグ/バッジに見えて押せるか不明 — 4人</td><td class="ok">実害・主要アクションのアフォーダンス</td><td class="fix">修正4: ⧉/⬇アイコン追加+アクセント背景のボタン化</td></tr>
+<tr><td>スライダーの単位・範囲が不明 — 4人</td><td class="ok">実害</td><td class="fix">修正4: ラベルに範囲表記(0–12等)+title属性+筆圧は%</td></tr>
+<tr><td>二重線チェックが色列と不整合・浮いてる — pm</td><td class="ok">実害・スタイル系はスライダー列へ</td><td class="fix">修正4: スライダー列に移動</td></tr>
+<tr><td>「SVGコード/PNG画像」の使い分け説明が埋もれる — office/student/first</td><td class="ok">実害</td><td class="fix">修正4: note2をアクセント背景の目立つボックス化</td></tr>
+<tr><td>ライセンス詳細への不安 — 3人</td><td class="ok">実害・自己生成物だが明示を強化</td><td class="fix">修正4: 「実質CC0相当(権利放棄)」明記</td></tr>
+<tr><td>prefers-reduced-motion未対応 — engineer</td><td class="ok">実害・a11y</td><td class="fix">修正4: reduce時は沸騰を停止+flashアニメも無効化</td></tr>
+<tr><td>スタイル設定が永続化されない — pm</td><td class="ok">実害・再訪時に設定が消える</td><td class="fix">修正4: localStorage保存(doodle-style)</td></tr>
+<tr><td>スマホでカテゴリ移動手段が無い — student/mobile</td><td class="ok">実害</td><td class="fix">修正4: モバイルのみ表示のカテゴリselect追加</td></tr>
+<tr><td>SVGにtitle要素が無い(a11y/コピー品質) — engineer</td><td class="ok">実害</td><td class="fix">修正4: 全SVGに&lt;title&gt;付与</td></tr>
+<tr><td>収録例にラベルが無く何か分からない — skeptic/first</td><td class="ok">軽微</td><td class="fix">修正4: 各サンプルに名前キャプション追加</td></tr>
+<tr><td>量が少ない・網羅でない — skeptic</td><td>一部妥当・代表例の範囲内</td><td class="fix">修正4: 直線矢印/チェックボックス/!の3点追加(36→39点)</td></tr>
+<tr><td>文字フォント依存の警告が埋もれる — office/designer/skeptic</td><td class="ok">実害・業務利用の致命傷になり得る</td><td class="fix">修正4: フッターを赤字太字に+文字カードにも.hover注記追加</td></tr>
+<tr><td>「沸騰」の言い回しが分かりにくい — first/mobile</td><td>軽微・subで説明済み</td><td>対応見送り(用語は固有名詞として定着させる方針)</td></tr>
+</table>
+
+<h3>ラウンド5(修正4後)→ 修正5</h3>
+<table>
+<tr><th>指摘(複数人が独立に言及)</th><th>評価</th><th>対応</th></tr>
+<tr><td>「SVGコード/PNG画像」ボタンがまだ小さい・vizに重なりタップしにくい — mobile/skeptic/first/office</td><td class="ok">実害・主要アクションのアフォーダンス未解決</td><td class="fix">修正5: absolute→静的行に移動(vizとの重なり解消)+font 11.5px/padding拡大/min-height 28px+hover反転</td></tr>
+<tr><td>ボタン押下後のラベル復元が旧名「SVG」「PNG」に戻る — 自己検出</td><td class="ok">実害バグ</td><td class="fix">修正5: 復元文字列を現ラベル(⧉ SVGコード/⬇ PNG画像)に修正</td></tr>
+<tr><td>ダークモードで星の塗りが背景に溶ける — mobile</td><td class="ok">実害・rgba塗りのαが暗背景で不足</td><td class="fix">修正5: isDarkTheme()検出でfill αを最大1.6倍に増幅(上限0.55)</td></tr>
+<tr><td>アニメーション(沸騰)をオフにできるか — pm</td><td class="ok">実害・資料利用で演出が邪魔になり得る</td><td class="fix">修正5: 「線のアニメーション」チェックボックス追加(OPTS.anim・永続化・boil停止)</td></tr>
+<tr><td>ライセンス本文・詳細が無い — skeptic/pm/student(3回目)</td><td class="ok">実害・信頼性</td><td class="fix">修正5: フッターをdetails化し利用条件を明文化(権利放棄・免責・再配布条件)</td></tr>
+<tr><td>シード固定・再現性が不明 — engineer</td><td class="ok">実害・コード品質の懸念</td><td class="fix">修正5: フッターに「シード固定・同じ設定=同じ線・静的マークアップ」を明記</td></tr>
+<tr><td>モバイルでヘッダー右側が切れて見える — mobile</td><td class="ok">軽微</td><td class="fix">修正5: 560px以下で.brand smallを非表示</td></tr>
+<tr><td>文字をパス化すべき — designer</td><td>対応困難・範囲外</td><td>見送り(和文グリフのパス化はオフライン生成不可。フォント依存は明記で対応)</td></tr>
+<tr><td>スライダー効果がサムネイルだけか出力にも効くか不明 — engineer/skeptic</td><td>一部妥当・note2に記載済みだが埋もれ</td><td class="fix">修正5: note2のアクセント背景化(修正4)で視認性は改善済み。フッターにも焼き付け仕様を明記</td></tr>
+<tr><td>検索バーがスクロールに追従して煩わしい — skeptic</td><td>仕様・許容</td><td>対応見送り(常時検索可能はカタログとして有用)</td></tr>
+<tr><td>丸囲みと二重丸囲みの違いが不明 — pm</td><td>軽微・use文で説明済み</td><td>対応見送り</td></tr>
+<tr><td>カテゴリ最終行が2件で右が空く — skeptic</td><td>グリッドの自然な姿・許容</td><td>対応見送り</td></tr>
+</table>
+
+<h2>5. 検証記録</h2>
+<div class="card"><p>・コンソールエラー0(全ページ) · モバイル横スクロール無し(390px) · 39カード全てSVG描画(bbox異常なし) · data-text属性の stray text ノード0件(バグ修正確認) · スタイル変更でカード+収録例全て即時再描画(収録例のキャプション保持も確認) · 二重線でパス数増加 · PNGダウンロード実測 · タッチエミュレートで沸騰動作 · prefers-reduced-motionで沸騰停止 · localStorageでスタイル永続化 · カテゴリselect(モバイル)・SVGの&lt;title&gt;付与確認 · ダークテーマでfill α増幅(0.30→0.48実測) · ボタン静的配置でviz非重複・ラベル復元正常 · アニメーションOFFで沸騰停止 · 検索フィルタ・ナビアンカー・サンプル→カード遷移 全て動作確認。レビューは8並列×5ラウンド実施(haiku-5-5 API+スクリーンショット)。</p></div>
+
+<h2>6. 既知の限界</h2>
+<div class="card"><p>・<b>フォント依存:</b> 文字表現はmacOS丸ゴシック前提。他環境ではフォールバックで印象が変わる(フッター明記済み)。<b>収録は代表例:</b> 39点は網羅ではない。<b>沸騰は装飾:</b> 機能的意味はなく、hover/tap時の楽しさのための演出。<b>PNGは400×240固定:</b> 高解像度が要る場合はSVGコード側を使う。<b>音声ファースト接点:</b> what-ifツールの音声UIとの具体的接続は本カタログの範囲外(pmレビュー指摘・記録のみ)。</p></div>
+
+<div class="meta">関連カタログ: <a href="../whatif-screen-catalog/index.html">what-if画面パターン</a> · <a href="../whatif-screen-catalog/touchpoints.html">what-ifタッチポイント語彙集</a> · AGENTS.md恒久ルール(プログレッシブディスクロージャー)適用済み</div>
+</main>
+
+<h2 style="margin-top:34px">修正6 — 素材52点への増量 + 目視検証ラウンド(最新)</h2>
+<p>ユーザー指示「カタログ増やして。目検もして」に対応。<b>39点→52点</b>に増量し、目視検証(画像認識AIへのスクリーンショット提示×2ラウンド)で実害2件を発見・修正した。</p>
+<h3>追加した13点</h3>
+<table>
+<tr><th>カテゴリ</th><th>素材</th><th>狙い</th></tr>
+<tr><td>注釈+4</td><td>打ち消し線 / 三点リーダ / 上矢印 / 直線下線</td><td>訂正・省略・上昇・フォーマル強調 — 資料作りの頻出記号を補完</td></tr>
+<tr><td>イラスト+5</td><td>電球 / コーヒーカップ / 鉛筆 / メガホン / 傘</td><td>「ひらめき・休憩・編集・告知・保護」の定番メタファー。手書き資料の頻出モチーフ</td></tr>
+<tr><td>文字+4</td><td>ありがとう / すごい! / なるほど / はい</td><td>和文レタリングの感情系バリエーション拡充</td></tr>
+</table>
+<h3>目視検証で発見・修正した実害</h3>
+<table>
+<tr><th>指摘(画像AI)</th><th>原因</th><th>修正</th></tr>
+<tr><td style="color:#c0392b">三点リーダが中抜きの輪○に見える</td><td>ストロークのみで塗りが無く、小さい円が輪に見えた</td><td>fill:currentColorの塗りつぶし点に変更(半径4)</td></tr>
+<tr><td style="color:#c0392b">メガホンの持ち手が浮いて見える</td><td>持ち手矩形の上辺が円錐底辺の斜線を突き抜けていた</td><td>持ち手を円錐底辺に沿った平行四辺形に変更</td></tr>
+<tr><td>swiss.html: 矢印が何も指さず宙に浮いている</td><td>arrow-r ink右端がspecブロック左縁より33px手前で止まっていた</td><td>位置を数値測定で調整し先端をspec左縁に接触(隙間5px)。統計の39→52も修正</td></tr>
+</table>
+<p class="ok">検証: 52カード全描画・空SVGなし・エラー0(concept.html側も52点同期済)。再撮影したスクリーンショットで修正後の三点リーダ=塗り点・メガホン=持ち手接続を画像AIが確認。swiss.htmlの波下線は誤認で実際はリード文直下に正しく配置されていた(インクbbox実測)。なお本ラウンドは増分修正のため8ペルソナ全員レビューは行わず、ユーザー指示の「目検」に沿った集中視覚QAとした。</p>
+
+</body>
+</html>
